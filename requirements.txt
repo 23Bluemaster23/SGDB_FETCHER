@@ -4,5 +4,8 @@ idna==3.20
 pillow==13.0.0
 pycairo==1.29.2
 PyGObject==3.58.1
+PyGObject-stubs==2.20.0
+python-dotenv==1.2.4
 requests==2.34.2
+typing_extensions==4.16.0
 urllib3==2.8.0

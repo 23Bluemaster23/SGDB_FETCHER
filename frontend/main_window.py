@@ -5,6 +5,7 @@ import gi
 from backend.image_manager import get_image
 from backend.sqlite import get_games
 from frontend.config_window import ConfigWindow
+from frontend.edit_window import EditWindow
 
 gi.require_version("Gtk", "4.0")
 
@@ -45,10 +46,14 @@ class MainWindow(Gtk.ApplicationWindow):
     def open_config_window(self,_btn):
         config_window:ConfigWindow = ConfigWindow()
         config_window.present()
+
 class Game(Gtk.Box):
     def __init__(self,data,**kargs):
         super().__init__(**kargs,orientation='horizontal',spacing=5)
-        game_image:Gtk.Picture = get_image(data[2],2)
+        self.add_css_class('game-card')
+        self.id:str = data['id']
+        self.slug:str = data['slug']
+        game_image:Gtk.Picture = get_image(self.slug,2)
         self.append(game_image)
         game_image.set_can_shrink(False)
         #GAME DATA
@@ -59,4 +64,10 @@ class Game(Gtk.Box):
         launcher_label:Gtk.Label = Gtk.Label(label=data[3],halign='start')
         game_data.append(launcher_label)
         edit_button:Gtk.Button = Gtk.Button(label='Edit')
+        edit_button.add_css_class('game-card')
+        edit_button.connect('clicked',self.open_edit_window)
         self.append(edit_button)
+
+    def open_edit_window(self,_btn):
+        edit_window:EditWindow = EditWindow(self.id,self.slug)
+        edit_window.present()

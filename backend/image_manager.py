@@ -1,37 +1,73 @@
-from backend import configparser
-import requests
-import gi
-from gi.repository import Gtk,GdkPixbuf
-from configuration.constants import IMAGE_TYPE
+import io
 from pathlib import Path
 
-def download_image(url:str,type:int):
-    size = [100,100]
-    file_name:str = 'image.jpg'
-    if type == IMAGE_TYPE.COVERTART:
-        size = [264,352]
-        file_name = 'super' + '.jpg'
-    elif type == IMAGE_TYPE.BANNER:
-        size = [184,69]
-        file_name = 'duper' + '.jpg'
-    elif type == IMAGE_TYPE.ICON:
-        size = [128,128]
-        file_name = 'ultra' + '.png'
-    data = requests.get(url,stream=True).raw
-    image = Image.open(fp =data)
-    image = image.resize(size)
-    image.save(file_name)
+import gi
+import requests
+from gi.repository import GdkPixbuf, Gtk
+from PIL import Image
 
+from backend import configparser
+from configuration.constants import IMAGE_TYPE
+
+
+def download_image(url:str,slug,type:int):
+    try:
+        size = [100,100]
+        file_name:str = 'image.jpg'
+        format='JPEG'
+        if type == IMAGE_TYPE.COVERTART:
+            size = [792,1056]
+            file_name = configparser.get_config("IMG","coverart") + slug + '.jpg'
+            format='JPEG'
+        elif type == IMAGE_TYPE.BANNER:
+            size = [736,276]
+            file_name = configparser.get_config("IMG","banner") + slug + '.jpg'
+            format='JPEG'
+        elif type == IMAGE_TYPE.ICON:
+            size = [512,512]
+            file_name = configparser.get_config("IMG","icon") +'lutris_'+ slug + '.png'
+            format='PNG'
+        data = requests.get(url,stream=True).content
+        stream = io.BytesIO(data)
+        image = Image.open(stream)
+        image = image.resize(size)
+        if format == 'JPEG':image = image.convert('RGB')
+        image.save(file_name,format=format)
+    except Exception as e:
+        print(e)
+
+def get_image_from_url(url:str,type:int):
+    try:
+        size = [100,100]
+        format='JPEG'
+        if type == IMAGE_TYPE.COVERTART:size = [164,252]
+        elif type == IMAGE_TYPE.BANNER: size = [184,69]
+        elif type == IMAGE_TYPE.ICON: size = [48,48]
+        data = requests.get(url,stream=True).content
+        stream = io.BytesIO(data)
+        image = Image.open(stream)
+        image = image.resize(size)
+        if format == 'JPEG':image = image.convert('RGB')
+        image_data = io.BytesIO()
+        image.save(image_data,format=format)
+        image_bytes = image_data.getvalue()
+        pix_loader:GdkPixbuf.PixbufLoader=GdkPixbuf.PixbufLoader.new_with_type('png')
+        pix_loader.write(image_bytes)
+        pix_loader.close()
+
+        return Gtk.Picture.new_for_pixbuf(pix_loader.get_pixbuf())
+    except Exception as e:
+        print(e)
 def get_image(slug:str,type:int):
     file_name:str = ""
     pixbuff = ""
     size:list[int] = [0,0]
     if type == IMAGE_TYPE.COVERTART:
         file_name = configparser.get_config("IMG","coverart") + slug + '.jpg'
-        size = [100,200]
+        size = [164,252]
     elif type == IMAGE_TYPE.BANNER:
         file_name = configparser.get_config("IMG","banner") + slug + '.jpg'
-        size = [200,100]
+        size = [184,69]
     elif type == IMAGE_TYPE.ICON:
         file_name = configparser.get_config("IMG","icon") +'lutris_'+ slug + '.png'
         size = [48,48]

@@ -1,5 +1,5 @@
-CONFIG_LOCATION:str = "./settings.cfg"
-DB_LOCATION:str = "./games.db"
+CONFIG_LOCATION:str = "~/.config/sgdb_fetcher/settings.cfg"
+DB_LOCATION:str = "~/.config/sgdb_fetcher/games.db"
 API_HEADER:dict = {
     "Authorization": 'Bearer {token}'
 }
