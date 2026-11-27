@@ -7,7 +7,6 @@ from configuration.constants import API_HEADER, IMAGE_TYPE
 def get_header():
     header  = API_HEADER
     header['Authorization'] = header['Authorization'].format(token = configparser.get_config('API','token'))
-    print(header)
     return header
 def search_game(term:str):
 
@@ -27,10 +26,3 @@ def get_image_url(sgdb_id:int,type:int,single:bool):
     else:res = res['data']
 
     return res
-
-if __name__ == '__main__':
-    pass
-    #print(search_game('mario'))
-    #print(get_icon(10))
-    #print(get_coverart(10))
-    #print(get_banner_url(10))

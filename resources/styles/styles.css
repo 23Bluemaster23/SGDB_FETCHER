@@ -7,10 +7,13 @@
 }
 
 button.game-card {
-    background-image: none; /* <--- Crucial para quitar el degradado del sistema */
+    background-image: none;
     background-color: @theme_selected_bg_color;
-    border-image: none;     /* <--- Crucial para limpiar bordes nativos */
+    border-image: none;
     color: white;
     border-radius: 8px;
     padding: 10px 20px;
+}
+.loading-overlay {
+    background-color: rgba(0, 0, 0, 0.75);
 }

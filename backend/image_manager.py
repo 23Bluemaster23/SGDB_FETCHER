@@ -36,26 +36,47 @@ def download_image(url:str,slug,type:int):
     except Exception as e:
         print(e)
 
-def get_image_from_url(url:str,type:int):
+def create_placeholder_image(type: int):
+    size = [100, 100]
+    if type == IMAGE_TYPE.COVERTART:
+        size = [164, 252]
+    elif type == IMAGE_TYPE.BANNER:
+        size = [184, 69]
+    elif type == IMAGE_TYPE.ICON:
+        size = [48, 48]
+
+    pixbuff: GdkPixbuf.Pixbuf = GdkPixbuf.Pixbuf.new(
+        GdkPixbuf.Colorspace.RGB, False, 8, size[0], size[1]
+    )
+    pixbuff.fill(0x2A2A2EFF)
+    return pixbuff
+
+
+def get_image_from_url(url: str, type: int) -> GdkPixbuf.Pixbuf | None:
     try:
         size = [100,100]
-        format='JPEG'
         if type == IMAGE_TYPE.COVERTART:size = [164,252]
         elif type == IMAGE_TYPE.BANNER: size = [184,69]
         elif type == IMAGE_TYPE.ICON: size = [48,48]
-        data = requests.get(url,stream=True).content
-        stream = io.BytesIO(data)
-        image = Image.open(stream)
-        image = image.resize(size)
-        if format == 'JPEG':image = image.convert('RGB')
-        image_data = io.BytesIO()
-        image.save(image_data,format=format)
-        image_bytes = image_data.getvalue()
+        data = requests.get(url, stream=True, timeout=15)
+        data.raise_for_status()
+        with Image.open(io.BytesIO(data.content)) as image:
+            image.resize(size, Image.Resampling.LANCZOS)
+            image.convert("RGBA")
+            image_buffer = io.BytesIO()
+            image.save(image_buffer, format="PNG")
+            image_bytes = image_buffer.getvalue()
         pix_loader:GdkPixbuf.PixbufLoader=GdkPixbuf.PixbufLoader.new_with_type('png')
-        pix_loader.write(image_bytes)
-        pix_loader.close()
-
-        return Gtk.Picture.new_for_pixbuf(pix_loader.get_pixbuf())
+        try:
+            pix_loader.write(image_bytes)
+            pix_loader.close()
+            pixbuf = pix_loader.get_pixbuf().scale_simple(
+                size[0], size[1], GdkPixbuf.InterpType.BILINEAR
+            )
+            return pixbuf
+        except Exception:
+            pix_loader.close()
+            raise
     except Exception as e:
         print(e)
 def get_image(slug:str,type:int):
