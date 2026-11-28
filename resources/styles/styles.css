@@ -1,11 +1,23 @@
 
-.game-card{
-    border-radius: 5px;
+box.game-card{
+    border-radius: 20px;
+    border: 2px solid @theme_base_color;
+    padding: 10px;
     margin: 3px;
     background: @theme_base_color;
 
 }
-
+box.toolbox {
+    padding: 10px;
+}
+button.toolbox{
+    padding: 5px;
+    border-radius: 8px;
+}
+button.game-button{
+    background: @theme_base_color;
+    padding: 20px;
+}
 button.game-card {
     background-image: none;
     background-color: @theme_selected_bg_color;

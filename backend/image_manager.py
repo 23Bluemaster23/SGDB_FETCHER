@@ -7,7 +7,7 @@ from gi.repository import GdkPixbuf, Gtk
 from PIL import Image
 
 from backend import configparser
-from configuration.constants import IMAGE_TYPE
+from configuration.constants import IMAGE_LOCATION, IMAGE_TYPE
 
 
 def download_image(url:str,slug,type:int):
@@ -99,6 +99,10 @@ def get_image(slug:str,type:int):
     else:
         pixbuff = GdkPixbuf.Pixbuf.new_from_file_at_size(file_name,size[0],size[1])
 
-    return Gtk.Picture.new_for_pixbuf(pixbuff)
-# if __name__ == '__main__':
-#     download_image("https://media.geeksforgeeks.org/wp-content/uploads/20221014220743/karma.png",IMAGE_TYPE.ICON)
+    return pixbuff
+
+
+def load_icon_from_resources(icon: str):
+    image_path: Path = Path(IMAGE_LOCATION)
+
+    return next((p for p in image_path.rglob(icon + ".*") if p.is_file()), None)

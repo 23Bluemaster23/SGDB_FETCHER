@@ -6,13 +6,17 @@ from backend.image_manager import (
     create_placeholder_image,
     download_image,
     get_image_from_url,
+    load_icon_from_resources,
 )
 from backend.sgdb import get_image_url
+from frontend.dialogs import create_alert_dialog
 
 
 class DownloadWindow(Gtk.Window):
     def __init__(self,sgdb_id:str,slug:str,type:int,**kargs):
-        super().__init__(modal=True,title='Download Image',width_request=500,height_request=500)
+        super().__init__(
+            modal=True, title="Download Image", width_request=600, height_request=500
+        )
         self.sgdb_id:int = int(sgdb_id)
         self.slug:str = slug
         self.type:int = type
@@ -24,13 +28,13 @@ class DownloadWindow(Gtk.Window):
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         overlay.set_child(scroll)
 
-        self.image_flow:Gtk.FlowBox = Gtk.FlowBox(
-            valign='start',
-            max_children_per_line=2,
-            min_children_per_line=1,
+        self.image_flow: Gtk.FlowBox = Gtk.FlowBox(
+            valign="start",
+            max_children_per_line=4,
+            min_children_per_line=3,
             row_spacing=10,
             column_spacing=10,
-            selection_mode='single'
+            selection_mode="single",
         )
         self.load_images()
         self.loading_box: Gtk.Box = Gtk.Box(
@@ -51,7 +55,7 @@ class DownloadWindow(Gtk.Window):
 
     def create_loading_animation(self, picture: Gtk.Picture, overlay: Gtk.Overlay):
         animation: GdkPixbuf.PixbufAnimation = GdkPixbuf.PixbufAnimation.new_from_file(
-            "resources/images/loading-spin.gif"
+            load_icon_from_resources("loading-spin")
         )
         animation_iter: GdkPixbuf.PixbufAnimationIter = animation.get_iter(None)
 
@@ -70,17 +74,22 @@ class DownloadWindow(Gtk.Window):
 
     def load_images(self):
         def load_images_target():
-            image_urls = get_image_url(self.sgdb_id, self.type, False)
-            placeholders: list[GameImage] = []
-            for url in image_urls:
-                url_data = url | {"slug": self.slug, "type": self.type}
-                image: GameImage = GameImage(url_data, self.type, self.close)
+            try:
+                image_urls = get_image_url(self.sgdb_id, self.type, False)
+                placeholders: list[GameImage] = []
+                if type(image_urls) == ValueError:
+                    raise image_urls
+                for url in image_urls:
+                    url_data = url | {"slug": self.slug, "type": self.type}
+                    image: GameImage = GameImage(url_data, self.type, self.close)
 
-                self.image_flow.append(image)
-                placeholders.append(image)
-            GLib.idle_add(lambda: self.loading_box.set_visible(False))
-            for placeholder in placeholders:
-                placeholder.set_image_from_url()
+                    self.image_flow.append(image)
+                    placeholders.append(image)
+                GLib.idle_add(lambda: self.loading_box.set_visible(False))
+                for placeholder in placeholders:
+                    placeholder.set_image_from_url()
+            except ValueError as e:
+                GLib.idle_add(lambda: create_alert_dialog(self, "Error", "Error"))
 
         thread = threading.Thread(target=load_images_target, daemon=True)
         thread.start()
@@ -92,15 +101,18 @@ class GameImage(Gtk.FlowBoxChild):
         self.data = data
         self.type: int = type
         self.close_callback = close_callback
-        main_box:Gtk.Box = Gtk.Box(orientation='vertical')
-        self.set_child(main_box)
-        self.thumbnail: Gtk.Picture = Gtk.Picture(can_shrink=False)
 
+        self.button: Gtk.Button = Gtk.Button(
+            sensitive=False, hexpand=False, halign="center"
+        )
+        self.button.connect("clicked", self.on_select_button_clicked)
+        self.set_child(self.button)
+        main_box: Gtk.Box = Gtk.Box(orientation="vertical")
+        self.button.set_child(main_box)
+        self.thumbnail: Gtk.Picture = Gtk.Picture(can_shrink=False)
         main_box.append(self.thumbnail)
-        self.select_button: Gtk.Button = Gtk.Button(label="Select", sensitive=False)
-        self.select_button.connect("clicked", self.on_select_button_clicked)
-        main_box.append(self.select_button)
         self.set_place_holder_image()
+
 
     def on_select_button_clicked(self,_btn):
         download_image(self.data['url'],self.data['slug'],self.data['type'])
@@ -118,7 +130,7 @@ class GameImage(Gtk.FlowBoxChild):
 
         def idle_funcion(pixbuff):
             self.thumbnail.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuff))
-            self.select_button.set_sensitive(True)
+            self.button.set_sensitive(True)
 
         if pixbuff is not None:
             GLib.idle_add(idle_funcion, pixbuff)

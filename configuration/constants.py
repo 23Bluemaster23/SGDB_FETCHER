@@ -6,6 +6,7 @@ DB_LOCATION:str = f'{USER_HOME}/.config/sgdb_fetcher/games.db'
 API_HEADER:dict = {
     "Authorization": 'Bearer {token}'
 }
+IMAGE_LOCATION: str = "resources/images"
 
 
 class IMAGE_TYPE:

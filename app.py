@@ -1,5 +1,3 @@
-import os
-
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -8,9 +6,6 @@ import sys
 
 from backend.styles import load_css
 from frontend.application import Application
-
-APPDIR = os.environ.get("APPDIR")
-
 
 if __name__ == '__main__':
 

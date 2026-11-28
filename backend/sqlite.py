@@ -7,23 +7,28 @@ from configuration.constants import DB_LOCATION
 
 
 def import_from_lutris():
+    try:
+        con = sqlite3.connect(configparser.get_config("DB", "lutris"))
+        cur = con.cursor()
+        cur.execute("SELECT name,slug FROM games;")
+        lutris_data = cur.fetchall()
+        cur.close()
+        con.close()
 
-    con = sqlite3.connect(configparser.get_config('DB','lutris'))
-    cur = con.cursor()
-    cur.execute('SELECT name,slug FROM games;')
-    lutris_data = cur.fetchall()
-    cur.close()
-    con.close()
+        new_data = [game + ("lutris",) for game in lutris_data]
 
-    new_data = [game + ('lutris',) for game in lutris_data]
-
-    con = sqlite3.connect(Path(DB_LOCATION))
-    cur = con.cursor()
-    cur.executemany("""
-        INSERT INTO games (name,slug,launcher)
-        VALUES (?,?,?) ON CONFLICT(slug) DO NOTHING""",new_data)
-    con.commit()
-    con.close()
+        con = sqlite3.connect(Path(DB_LOCATION))
+        cur = con.cursor()
+        cur.executemany(
+            """
+            INSERT INTO games (name,slug,launcher)
+            VALUES (?,?,?) ON CONFLICT(slug) DO NOTHING""",
+            new_data,
+        )
+        con.commit()
+        con.close()
+    except sqlite3.OperationalError as e:
+        return e
 
 def delete_database():
     if os.path.exists(configparser.get_path(DB_LOCATION)):
@@ -60,7 +65,8 @@ def get_games():
 
 def update_game_database():
     check_db_exist()
-    import_from_lutris()
+    error = import_from_lutris()
+    return error
 
 def get_game(id:int):
     con = sqlite3.connect(Path(DB_LOCATION))

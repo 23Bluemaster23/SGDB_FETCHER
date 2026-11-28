@@ -2,6 +2,7 @@ from gi.repository import Gtk
 
 from backend.sgdb import search_game
 from backend.sqlite import set_game_data
+from frontend.dialogs import create_alert_dialog
 
 
 class SearchWindow(Gtk.Window):
@@ -28,8 +29,13 @@ class SearchWindow(Gtk.Window):
         main_box.append(scrolled)
 
     def get_search_results(self,_btn):
-        data = search_game(self.name_entry.get_text())['data']
-        self.update_name_box(data)
+        try:
+            search_request = search_game(self.name_entry.get_text())
+            if type(search_request) == ValueError:
+                raise search_request
+            self.update_name_box(search_request["data"])
+        except ValueError:
+            create_alert_dialog(self, "Error", "Error")
 
     def update_name_box(self,data):
         child = self.name_box.get_first_child()
