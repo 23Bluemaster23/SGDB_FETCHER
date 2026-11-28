@@ -1,4 +1,6 @@
 # Byte-compiled / optimized / DLL files
+appimagetool-x86_64.AppImage
+.zed
 games.db
 __pycache__/
 *.py[codz]

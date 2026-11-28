@@ -134,3 +134,9 @@ class GameImage(Gtk.FlowBoxChild):
 
         if pixbuff is not None:
             GLib.idle_add(idle_funcion, pixbuff)
+        else:
+            GLib.idle_add(
+                lambda: self.thumbnail.set_paintable(
+                    Gdk.Texture.new_for_pixbuf(create_placeholder_image(self.type))
+                )
+            )

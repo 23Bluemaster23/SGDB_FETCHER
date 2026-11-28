@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -e
+
+HERE="$(dirname "$(readlink -f "$0")")"
+
+VENV_DIR="$HERE/usr/venv"
+PYTHON_BIN="$VENV_DIR/bin/python3"
+APP_SCRIPT="$HERE/usr/share/SGDB_FETCHER/app.py"
+
+
+export VIRTUAL_ENV="$VENV_DIR"
+export PATH="$VENV_DIR/bin:$PATH"
+
+
+export PYTHONNOUSERSITE=1
+
+
+export GI_TYPELIB_PATH="${GI_TYPELIB_PATH:+$GI_TYPELIB_PATH:}/usr/lib/girepository-1.0:/usr/lib/x86_64-linux-gnu/girepository-1.0"
+
+exec "$PYTHON_BIN" "$APP_SCRIPT" "$@"
