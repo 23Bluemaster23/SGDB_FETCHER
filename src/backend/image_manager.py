@@ -1,21 +1,21 @@
 import io
 from pathlib import Path
-
-import gi
 import requests
 from gi.repository import GdkPixbuf, Gtk
-from PIL import Image
-
+from PIL import Image, ImageFile
 from backend import configparser
 from backend.utils import get_real_path
 from configuration.constants import IMAGE_LOCATION, IMAGE_TYPE
 
 
-def download_image(url: str, slug, type: int):
+def download_image(url: str, slug, type: int) -> None:
     try:
-        size = [100, 100]
+        # VARIABLES
+        size: list[int] = [100, 100]
         file_name: str = "image.jpg"
         format = "JPEG"
+
+        #DEFINE VARIABLES BASED ON IMAGE TYPE
         if type == IMAGE_TYPE.COVERTART:
             size = [792, 1056]
             file_name = configparser.get_config("IMG", "coverart") + slug + ".jpg"
@@ -30,19 +30,23 @@ def download_image(url: str, slug, type: int):
                 configparser.get_config("IMG", "icon") + "lutris_" + slug + ".png"
             )
             format = "PNG"
-        data = requests.get(url, stream=True).content
-        stream = io.BytesIO(data)
-        image = Image.open(stream)
-        image = image.resize(size)
+        
+        #OBTAIN THE IMAGE DATA
+        data: bytes = requests.get(url=url, stream=True).content
+        stream: io.BytesIO = io.BytesIO(initial_bytes=data)
+
+        #USE PIL TO SAVE IT AS AN IMAGE
+        image: ImageFile.ImageFile = Image.open(fp=stream)
+        image = image.resize(size=size)
         if format == "JPEG":
-            image = image.convert("RGB")
+            image = image.convert(mode="RGB")
         image.save(file_name, format=format)
     except Exception as e:
         print(e)
 
 
-def create_placeholder_image(type: int):
-    size = [100, 100]
+def create_placeholder_image(type: int) -> GdkPixbuf.Pixbuf | None:
+    size: list[int] = [100, 100]
     if type == IMAGE_TYPE.COVERTART:
         size = [164, 252]
     elif type == IMAGE_TYPE.BANNER:
@@ -50,38 +54,43 @@ def create_placeholder_image(type: int):
     elif type == IMAGE_TYPE.ICON:
         size = [48, 48]
 
-    pixbuff: GdkPixbuf.Pixbuf = GdkPixbuf.Pixbuf.new(
-        GdkPixbuf.Colorspace.RGB, False, 8, size[0], size[1]
+    pixbuff: GdkPixbuf.Pixbuf | None = GdkPixbuf.Pixbuf.new(
+        colorspace=GdkPixbuf.Colorspace.RGB,
+        has_alpha=False,
+        bits_per_sample=8,
+        width=size[0],
+        height=size[1],
     )
-    pixbuff.fill(0x2A2A2EFF)
+    
+    pixbuff.fill(pixel=0x2A2A2EFF)
     return pixbuff
 
 
-def get_image_from_url(url: str, type: int):
+def get_image_from_url(url: str, type: int) -> GdkPixbuf.Pixbuf | None:
     try:
-        size = [100, 100]
+        size: list[int] = [100, 100]
         if type == IMAGE_TYPE.COVERTART:
             size = [164, 252]
         elif type == IMAGE_TYPE.BANNER:
             size = [184, 69]
         elif type == IMAGE_TYPE.ICON:
             size = [48, 48]
-        data = requests.get(url, stream=True, timeout=15)
+        data: requests.Response = requests.get(url, stream=True, timeout=15)
         data.raise_for_status()
-        with Image.open(io.BytesIO(data.content)) as image:
-            image.resize(size, Image.Resampling.LANCZOS)
-            image.convert("RGBA")
-            image_buffer = io.BytesIO()
-            image.save(image_buffer, format="PNG")
-            image_bytes = image_buffer.getvalue()
+        with Image.open(fp=io.BytesIO(initial_bytes=data.content)) as image:
+            image_buffer: io.BytesIO = io.BytesIO()
+            image.save(fp=image_buffer, format="PNG")
+            image_bytes: bytes = image_buffer.getvalue()
             pix_loader: GdkPixbuf.PixbufLoader = GdkPixbuf.PixbufLoader.new_with_type(
-                "png"
+                image_type="png"
             )
 
-            pix_loader.write(image_bytes)
-            pix_loader.close()
-            pixbuf = pix_loader.get_pixbuf().scale_simple(
-                size[0], size[1], GdkPixbuf.InterpType.BILINEAR
+            _ = pix_loader.write(buf=image_bytes)
+            _ = pix_loader.close()
+            pixbuf: Pixbuf | None = pix_loader.get_pixbuf().scale_simple(
+                dest_width=size[0],
+                dest_height=size[1],
+                interp_type=GdkPixbuf.InterpType.BILINEAR,
             )
             return pixbuf
 
@@ -89,32 +98,46 @@ def get_image_from_url(url: str, type: int):
         return None
 
 
-def get_image(slug: str, type: int):
+def get_image(slug: str, type: int) -> GdkPixbuf.Pixbuf | None:
     file_name: str = ""
     pixbuff = ""
     size: list[int] = [0, 0]
     if type == IMAGE_TYPE.COVERTART:
-        file_name = configparser.get_config("IMG", "coverart") + slug + ".jpg"
+        file_name = (
+            configparser.get_config(section="IMG", option="coverart") + slug + ".jpg"
+        )
         size = [164, 252]
     elif type == IMAGE_TYPE.BANNER:
-        file_name = configparser.get_config("IMG", "banner") + slug + ".jpg"
+        file_name = (
+            configparser.get_config(section="IMG", option="banner") + slug + ".jpg"
+        )
         size = [184, 69]
     elif type == IMAGE_TYPE.ICON:
-        file_name = configparser.get_config("IMG", "icon") + "lutris_" + slug + ".png"
+        file_name = (
+            configparser.get_config(section="IMG", option="icon")
+            + "lutris_"
+            + slug
+            + ".png"
+        )
         size = [48, 48]
 
     if not Path(file_name).exists():
         pixbuff = GdkPixbuf.Pixbuf.new(
-            GdkPixbuf.Colorspace.RGB, True, 8, size[0], size[1]
+            colorspace=GdkPixbuf.Colorspace.RGB,
+            has_alpha=True,
+            bits_per_sample=8,
+            width=size[0],
+            height=size[1],
         )
         pixbuff.fill(0xFFFFFFFF)
     else:
-        pixbuff = GdkPixbuf.Pixbuf.new_from_file_at_size(file_name, size[0], size[1])
+        pixbuff = GdkPixbuf.Pixbuf.new_from_file_at_size(
+            filename=file_name, width=size[0], height=size[1]
+        )
 
     return pixbuff
 
 
-def load_icon_from_resources(icon: str):
-    image_path: Path = get_real_path(IMAGE_LOCATION)
-    print(image_path)
-    return next((p for p in image_path.rglob(icon + ".*") if p.is_file()), None)
+def load_icon_from_resources(icon: str) -> Path | None:
+    image_path: Path = get_real_path(rel_path=IMAGE_LOCATION)
+    return next((p for p in image_path.rglob(pattern=icon + ".*") if p.is_file()), None)

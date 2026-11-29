@@ -1,5 +1,7 @@
 # Byte-compiled / optimized / DLL files
 appimagetool-x86_64.AppImage
+python.APPDIR
+python3.15
 .zed
 games.db
 __pycache__/
