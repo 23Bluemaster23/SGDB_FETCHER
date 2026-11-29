@@ -3,11 +3,12 @@ from pathlib import Path
 
 
 def get_real_path(rel_path: str):
-    path: Path = Path()
+    cwd: Path = Path.cwd()
+    appdir:str | None = os.getenv('APP_DIR')
+    if appdir:
+        path:Path = Path(appdir) / 'usr/share/SGDB_FETCHER' / rel_path
+        return path
+
     # DEV MODE
-    path = Path(__file__).resolve().parent
-    for base in (path, *path.parents):
-        res = base / rel_path
-        print(res)
-        if res.is_file() or res.is_dir():
-            return res
+    path:Path = cwd / 'src' / rel_path
+    return path

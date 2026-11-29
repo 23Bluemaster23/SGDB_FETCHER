@@ -13,7 +13,7 @@ from frontend.dialogs import create_alert_dialog
 
 
 class DownloadWindow(Gtk.Window):
-    def __init__(self,sgdb_id:str,slug:str,type:int,**kargs):
+    def __init__(self,sgdb_id:str,slug:str,type:int,**kargs) -> None:
         super().__init__(
             modal=True, title="Download Image", width_request=600, height_request=500
         )
