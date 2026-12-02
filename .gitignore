@@ -1,8 +1,5 @@
 # Byte-compiled / optimized / DLL files
-appimagetool-x86_64.AppImage
-python.APPDIR
-python3.15
-.zed
+
 games.db
 __pycache__/
 *.py[codz]
@@ -12,6 +9,11 @@ settings.cfg
 *.so
 
 # Distribution / packaging
+squashfs-root/
+tools/
+python3
+.zed
+.vscode
 .Python
 build/
 develop-eggs/
