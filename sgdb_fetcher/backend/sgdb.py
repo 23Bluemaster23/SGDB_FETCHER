@@ -6,8 +6,8 @@ from typing import Any
 
 import requests
 
-from backend import configparser
-from configuration.constants import API_HEADER, IMAGE_TYPE, IMAGE_URL
+from ..backend import configparser
+from ..configuration.constants import API_HEADER, IMAGE_TYPE, IMAGE_URL
 
 
 def get_header() -> dict[Any, Any]:

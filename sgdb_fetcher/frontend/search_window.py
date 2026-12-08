@@ -6,10 +6,10 @@ from collections.abc import Callable
 
 from gi.repository import Gtk
 
-from backend.sgdb import search_game
-from backend.sqlite import set_game_data
-from configuration.constants import SGDB_TOKEN_ERROR_MSG
-from frontend.dialogs import create_alert_dialog
+from ..backend.sgdb import search_game
+from ..backend.sqlite import set_game_data
+from ..configuration.constants import SGDB_TOKEN_ERROR_MSG
+from ..frontend.dialogs import create_alert_dialog
 
 OnCloseCallback: TypeAlias = Callable[[], None]
 

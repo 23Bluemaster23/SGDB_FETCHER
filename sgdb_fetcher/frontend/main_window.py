@@ -3,12 +3,12 @@
 from collections.abc import Callable
 from typing import TypeAlias
 
-from backend.configparser import check_config_file
-from backend.image_manager import get_image
-from backend.sqlite import get_games, update_game_database
-from frontend.config_window import ConfigWindow
-from frontend.dialogs import create_alert_dialog
-from frontend.edit_window import EditWindow
+from ..backend.configparser import check_config_file
+from ..backend.image_manager import get_image
+from ..backend.sqlite import get_games, update_game_database
+from ..frontend.config_window import ConfigWindow
+from ..frontend.dialogs import create_alert_dialog
+from ..frontend.edit_window import EditWindow
 
 from gi.repository import Gtk
 

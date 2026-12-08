@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sgdb-fetcher"
+version = "0.1.0"
+description = "Image Downloader"
+requires-python = ">=3.14.4"
+dependencies = ["PyGObject","pillow","requests"]
+
+[project.scripts]
+sgdb-fetcher = "sgdb_fetcher.main:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sgdb_fetcher"]
+
+[tool.appimage]
+build_pylock = "pylock.build.toml"
+
+pylock = "pylock.toml"
+
+app = "sgdb-fetcher"
+icon = "assets/sgdb-fetcher.png"
+entry_point = "sgdb-fetcher"
+python = "3.14"
+python_date = "20261201"
+python_sha256 = "5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589"
+appimage_version = "4.1.0"
+appimage_sha256 = "1d4bff605dad7b202bc2607562b663c316f7126f8c7af6098d669a4b9f207d01"
+appimagetool_version = "appimagetool, continuous build (git version 8c8c91f), build 296 built on 2025-12-04 17:55:56 UTC"
+appimagetool_sha256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
+runtime_sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+appimagectl_version = "4.1.0"

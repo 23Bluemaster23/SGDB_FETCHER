@@ -2,7 +2,7 @@ from pathlib import Path
 
 from gi.repository import Gdk, Gtk
 
-from backend.utils import get_real_path
+from ..backend.utils import get_real_path
 
 
 def load_css():

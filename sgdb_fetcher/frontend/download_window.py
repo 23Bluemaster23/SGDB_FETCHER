@@ -2,14 +2,14 @@ import threading
 
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 
-from backend.image_manager import (
+from ..backend.image_manager import (
     create_placeholder_image,
     download_image,
     get_image_from_url,
     load_icon_from_resources,
 )
-from backend.sgdb import get_image_url
-from frontend.dialogs import create_alert_dialog
+from ..backend.sgdb import get_image_url
+from ..frontend.dialogs import create_alert_dialog
 
 
 class DownloadWindow(Gtk.Window):

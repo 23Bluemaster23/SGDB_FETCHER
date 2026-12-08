@@ -1,7 +1,7 @@
 from configparser import ConfigParser
 from pathlib import Path
 
-from configuration.constants import CONFIG_DEFAULT_VALUE, CONFIG_LOCATION
+from ..configuration.constants import CONFIG_DEFAULT_VALUE, CONFIG_LOCATION
 
 config: ConfigParser = ConfigParser()
 

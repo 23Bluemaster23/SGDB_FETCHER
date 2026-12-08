@@ -1,12 +1,12 @@
 from gi.repository import Gdk, Gtk, GdkPixbuf
 
-from backend.image_manager import download_image, get_image
-from backend.sgdb import get_image_url
-from backend.sqlite import get_game
-from configuration.constants import IMAGE_TYPE, SGDB_ID_ERROR_MSG
-from frontend.dialogs import create_alert_dialog
-from frontend.download_window import DownloadWindow
-from frontend.search_window import SearchWindow
+from ..backend.image_manager import download_image, get_image
+from ..backend.sgdb import get_image_url
+from ..backend.sqlite import get_game
+from ..configuration.constants import IMAGE_TYPE, SGDB_ID_ERROR_MSG
+from ..frontend.dialogs import create_alert_dialog
+from ..frontend.download_window import DownloadWindow
+from ..frontend.search_window import SearchWindow
 
 
 class EditWindow(Gtk.Window):

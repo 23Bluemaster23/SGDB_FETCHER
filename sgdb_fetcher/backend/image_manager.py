@@ -3,9 +3,9 @@ from pathlib import Path
 import requests
 from gi.repository import GdkPixbuf, Gtk
 from PIL import Image, ImageFile
-from backend import configparser
-from backend.utils import get_real_path
-from configuration.constants import IMAGE_LOCATION, IMAGE_TYPE
+from ..backend import configparser
+from ..backend.utils import get_real_path
+from ..configuration.constants import IMAGE_LOCATION, IMAGE_TYPE
 
 
 def download_image(url: str, slug, type: int) -> None:
@@ -139,5 +139,5 @@ def get_image(slug: str, type: int) -> GdkPixbuf.Pixbuf | None:
 
 
 def load_icon_from_resources(icon: str) -> Path | None:
-    image_path: Path = get_real_path(rel_path=IMAGE_LOCATION)
+    image_path: Path = get_real_path(IMAGE_LOCATION)
     return next((p for p in image_path.rglob(pattern=icon + ".*") if p.is_file()), None)

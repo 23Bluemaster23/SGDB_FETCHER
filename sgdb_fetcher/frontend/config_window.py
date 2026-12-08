@@ -3,8 +3,8 @@
 
 from gi.repository import Gio, Gtk
 
-from backend.configparser import get_config, save_config
-from configuration.constants import CONFIG_TYPE
+from ..backend.configparser import get_config, save_config
+from ..configuration.constants import CONFIG_TYPE
 
 
 class ConfigWindow(Gtk.Window):

@@ -4,8 +4,8 @@ import os
 import sqlite3
 from pathlib import Path
 
-from backend import configparser
-from configuration.constants import DB_LOCATION
+from ..backend import configparser
+from ..configuration.constants import DB_LOCATION
 
 
 def import_from_lutris() -> sqlite3.OperationalError | None:
