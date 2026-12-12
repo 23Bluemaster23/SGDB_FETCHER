@@ -1,4 +1,4 @@
-from gi.repository import Gdk, Gtk, GdkPixbuf
+from gi.repository import Gdk, GdkPixbuf, Gtk
 
 from ..backend.image_manager import download_image, get_image
 from ..backend.sgdb import get_image_url
@@ -18,7 +18,7 @@ class EditWindow(Gtk.Window):
             height_request=400,
             resizable=False,
         )
-        #VARIABLES
+        # VARIABLES
         self.data: dict[str, str] = get_game(id=int(id))
 
         # MAIN BOX
@@ -31,7 +31,7 @@ class EditWindow(Gtk.Window):
         tool_box: Gtk.Box = Gtk.Box(
             orientation="horizontal", spacing=5, hexpand=True, css_classes=["toolbox"]
         )
-        
+
         main_box.append(child=tool_box)
 
         self.id_entry: Gtk.Entry = Gtk.Entry(
@@ -39,22 +39,22 @@ class EditWindow(Gtk.Window):
             placeholder_text="Enter your SteamGridDB ID here.",
             hexpand=True,
         )
-        
+
         tool_box.append(child=self.id_entry)
 
         search_button: Gtk.Button = Gtk.Button(label="Search", css_classes=["toolbox"])
         _ = search_button.connect("clicked", self.open_search_window)
-        
+
         tool_box.append(search_button)
 
         download_button: Gtk.Button = Gtk.Button(
             label="Download all images", css_classes=["toolbox"]
         )
         _ = download_button.connect("clicked", self.download_all_image)
-        
+
         tool_box.append(download_button)
-        
-        # IMGGRID
+
+        # IMGBOX
         img_box: Gtk.Box = Gtk.Box(
             orientation="horizontal",
             halign="center",
@@ -64,7 +64,7 @@ class EditWindow(Gtk.Window):
             spacing=20,
         )
         main_box.append(child=img_box)
-
+        # Three buttons are created, each containing its respective image.
         self.coverart_button: GameButton = GameButton(
             slug=self.data["slug"], type=IMAGE_TYPE.COVERTART
         )
@@ -94,7 +94,7 @@ class EditWindow(Gtk.Window):
 
         self.update_widgets()
 
-    #OPEN SEARCH WINDOW
+    # OPEN SEARCH WINDOW
     def open_search_window(self, _btn: Gtk.Button) -> None:
         search_window: SearchWindow = SearchWindow(
             id=self.data["id"], name=self.data["name"]
@@ -102,7 +102,7 @@ class EditWindow(Gtk.Window):
         _ = search_window.connect("close-request", self.on_close_search_window)
         search_window.present()
 
-    #OPEN DOWNLOAD WINDOW
+    # OPEN DOWNLOAD WINDOW
     def open_download_window(self, _btn: Gtk.Button, image_type: int) -> None:
         id: str = self.id_entry.get_text()
         if not id:
@@ -114,21 +114,23 @@ class EditWindow(Gtk.Window):
         _ = download_window.connect("close-request", self.on_close_search_window)
         download_window.present()
 
-    #CLOSE CALLBACK
+    # CLOSE CALLBACK
     def on_close_search_window(self, _wind: Gtk.Window) -> None:
         self.update_widgets()
 
-    #UPDATE ALL IMAGES
+    # UPDATE ALL IMAGES
     def update_widgets(self) -> None:
         self.data = get_game(id=int(self.data["id"]))
         self.id_entry.set_text(
-            text="" if str(self.data["sgdb_id"]) == "None" else str(self.data["sgdb_id"])
+            text=""
+            if str(self.data["sgdb_id"]) == "None"
+            else str(self.data["sgdb_id"])
         )
         self.coverart_button.update_image()
         self.banner_button.update_image()
         self.icon_button.update_image()
 
-    #DOWNLOAD ALL IMAGES
+    # DOWNLOAD ALL IMAGES
     def download_all_image(self, _btn: Gtk.Button) -> None:
         id: str = self.id_entry.get_text()
         if not id:
@@ -137,7 +139,6 @@ class EditWindow(Gtk.Window):
         slug: str = self.data["slug"]
 
         for image_type in [IMAGE_TYPE.ICON, IMAGE_TYPE.BANNER, IMAGE_TYPE.COVERTART]:
-
             url: str | ValueError | dict[str, str] = get_image_url(
                 sgdb_id=id, type=image_type, single=True
             )
@@ -149,31 +150,38 @@ class EditWindow(Gtk.Window):
                 )
         self.update_widgets()
 
-
+# The button responsible for downloading the image
 class GameButton(Gtk.Button):
     def __init__(self, slug: str, type: int) -> None:
         super().__init__(valign="center", halign="center", css_classes=["game-button"])
+        # Variables
         self.slug: str = slug
-        self.type: int = type
-        
+        self.type: int = type  # (Icon, Banner, Cover Art)
+
+        # Main Box
         image_box: Gtk.Box = Gtk.Box(orientation="vertical", spacing=5)
-        
+
         self.set_child(child=image_box)
-        
+
+        # Image based on type (Icon, Banner, Cover Art)
         self.image: Gtk.Picture = Gtk.Picture.new_for_pixbuf(
             pixbuf=get_image(self.slug, self.type)
         )
-        
+
         image_box.append(child=self.image)
-        
+
+        # The label is defined according to the type.
         title_list: list[str] = ["Coverart", "Banner", "Icon"]
         label: Gtk.Label = Gtk.Label(label=title_list[type])
-        
+
         image_box.append(child=label)
 
+    # The selected image is downloaded, replacing the other one.
     def update_image(self) -> None:
         pixbuff: GdkPixbuf.Pixbuf | None = get_image(self.slug, self.type)
         if pixbuff:
             self.image.set_paintable(
-                paintable=Gdk.Texture.new_for_pixbuf(pixbuf=get_image(self.slug, self.type))
+                paintable=Gdk.Texture.new_for_pixbuf(
+                    pixbuf=get_image(self.slug, self.type)
+                )
             )

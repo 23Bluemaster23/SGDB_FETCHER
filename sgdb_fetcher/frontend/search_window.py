@@ -1,8 +1,4 @@
-from typing import Any, TypeAlias
-
-
 from collections.abc import Callable
-
 
 from gi.repository import Gtk
 
@@ -11,7 +7,7 @@ from ..backend.sqlite import set_game_data
 from ..configuration.constants import SGDB_TOKEN_ERROR_MSG
 from ..frontend.dialogs import create_alert_dialog
 
-OnCloseCallback: TypeAlias = Callable[[], None]
+type OnCloseCallback = Callable[[], None]
 
 
 class SearchWindow(Gtk.Window):
@@ -21,7 +17,7 @@ class SearchWindow(Gtk.Window):
             title="Edit Window",
             modal=True,
             width_request=500,
-            height_request=400
+            height_request=400,
         )
         # VARIABLES
         self.id: str = id
@@ -46,9 +42,9 @@ class SearchWindow(Gtk.Window):
         self.name_box: Gtk.Box = Gtk.Box(orientation="vertical", spacing=10)
         scrolled.set_child(child=self.name_box)
         main_box.append(child=scrolled)
-        main_box.append
 
-    def get_search_results(self, _btn:Gtk.Button) -> None:
+    # Find the game ID using the text entered in the input field.
+    def get_search_results(self, _btn: Gtk.Button) -> None:
         search_request: dict[str, str] | ValueError = search_game(
             term=self.name_entry.get_text()
         )
@@ -57,9 +53,10 @@ class SearchWindow(Gtk.Window):
                 parent=self, title="Error", message=SGDB_TOKEN_ERROR_MSG
             )
             return
-        
+
         self.update_name_box(data=search_request["data"])
 
+    # Update the namebox with the search result
     def update_name_box(self, data: dict[str, str]) -> None:
         child: Gtk.Widget | None = self.name_box.get_first_child()
         while child is not None:
@@ -77,14 +74,10 @@ class SearchWindow(Gtk.Window):
     def close_window(self) -> None:
         self.close()
 
-
+# The widget where the search results appear
 class GameName(Gtk.Box):
     def __init__(
-        self,
-        name: str,
-        id_sgdb: str,
-        id_game: str,
-        close_callback: OnCloseCallback
+        self, name: str, id_sgdb: str, id_game: str, close_callback: OnCloseCallback
     ) -> None:
         super().__init__(orientation="horizontal")
         # VARIABLES
@@ -104,6 +97,7 @@ class GameName(Gtk.Box):
         _ = select_button.connect("clicked", self.update_sgdb_id)
         self.append(child=select_button)
 
+    # Update the database with the selected ID
     def update_sgdb_id(self, _btn: Gtk.Button | None = None) -> None:
         set_game_data(
             id=int(self.id_game), key="sgdb_id", value=self.id_label.get_label()

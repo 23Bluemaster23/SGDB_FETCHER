@@ -13,21 +13,24 @@ from ..frontend.dialogs import create_alert_dialog
 
 
 class DownloadWindow(Gtk.Window):
-    def __init__(self,sgdb_id:str,slug:str,type:int,**kargs) -> None:
+    def __init__(self, sgdb_id: str, slug: str, type: int, **kargs) -> None:
         super().__init__(
             modal=True, title="Download Image", width_request=600, height_request=500
         )
-        self.sgdb_id:int = int(sgdb_id)
-        self.slug:str = slug
-        self.type:int = type
+        # Variables
+        self.sgdb_id: int = int(sgdb_id)
+        self.slug: str = slug
+        self.type: int = type  # (Icon, Banner, Cover Art)
+
         # OVERLAY
         overlay: Gtk.Overlay = Gtk.Overlay(hexpand=True, vexpand=True)
 
         self.set_child(overlay)
-        scroll:Gtk.ScrolledWindow = Gtk.ScrolledWindow()
+        scroll: Gtk.ScrolledWindow = Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         overlay.set_child(scroll)
 
+        # Flowbox is used to create the image gallery.
         self.image_flow: Gtk.FlowBox = Gtk.FlowBox(
             valign="start",
             max_children_per_line=4,
@@ -36,7 +39,11 @@ class DownloadWindow(Gtk.Window):
             column_spacing=10,
             selection_mode="single",
         )
+
+        # The images are starting to load.
         self.load_images()
+
+        # The overlay is displayed while the images are being preloaded.
         self.loading_box: Gtk.Box = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL,
             hexpand=True,
@@ -53,6 +60,7 @@ class DownloadWindow(Gtk.Window):
         overlay.add_overlay(self.loading_box)
         scroll.set_child(self.image_flow)
 
+    # The loading animation
     def create_loading_animation(self, picture: Gtk.Picture, overlay: Gtk.Overlay):
         animation: GdkPixbuf.PixbufAnimation = GdkPixbuf.PixbufAnimation.new_from_file(
             load_icon_from_resources("loading-spin")
@@ -72,6 +80,7 @@ class DownloadWindow(Gtk.Window):
         delay: int = animation_iter.get_delay_time()
         GLib.timeout_add(delay if delay > 0 else 100, tick)
 
+    # Here, the spaces are preloaded while being downloaded one by one via a new thread.
     def load_images(self):
         def load_images_target():
             try:
@@ -95,29 +104,40 @@ class DownloadWindow(Gtk.Window):
         thread.start()
 
 
+# Where the image is stored in the gallery
 class GameImage(Gtk.FlowBoxChild):
-    def __init__(self,data:dict,type:int,close_callback,**kargs):
+    def __init__(self, data: dict, type: int, close_callback, **kargs):
         super().__init__()
+        # Variables
         self.data = data
         self.type: int = type
         self.close_callback = close_callback
 
+        # The button with its corresponding image
         self.button: Gtk.Button = Gtk.Button(
             sensitive=False, hexpand=False, halign="center"
         )
+
         self.button.connect("clicked", self.on_select_button_clicked)
+
         self.set_child(self.button)
+
         main_box: Gtk.Box = Gtk.Box(orientation="vertical")
+
         self.button.set_child(main_box)
+
         self.thumbnail: Gtk.Picture = Gtk.Picture(can_shrink=False)
+
         main_box.append(self.thumbnail)
+
         self.set_place_holder_image()
 
-
-    def on_select_button_clicked(self,_btn):
-        download_image(self.data['url'],self.data['slug'],self.data['type'])
+    # When the button is pressed, the image is downloaded.
+    def on_select_button_clicked(self, _btn):
+        download_image(self.data["url"], self.data["slug"], self.data["type"])
         self.close_callback()
 
+    # A placeholder is displayed while the thumbnail is being downloaded.
     def set_place_holder_image(self):
         GLib.idle_add(
             lambda: self.thumbnail.set_paintable(
@@ -125,6 +145,7 @@ class GameImage(Gtk.FlowBoxChild):
             )
         )
 
+    # The selected image is downloaded and the view is updated
     def set_image_from_url(self):
         pixbuff = get_image_from_url(self.data["thumb"], self.type)
 

@@ -1,30 +1,40 @@
-from typing import Any
-
 import os
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 from ..backend import configparser
-from ..configuration.constants import DB_LOCATION
+from ..configuration.constants import (
+    DB_CREATE_QUERY,
+    DB_INSERT_GAMES,
+    DB_LOCATION,
+    DB_LUTRIS_SELECT_ALL_GAMES,
+    DB_SELECT_ALL_GAMES,
+    DB_SELECT_GAME_FROM_ID,
+    DB_UPDATE_GAME,
+)
 
 
+# Import games from the Lutris database 'pga.db'
 def import_from_lutris() -> sqlite3.OperationalError | None:
     try:
-        con:sqlite3.Connection = sqlite3.connect(configparser.get_config("DB", "lutris"))
-        cur:sqlite3.Cursor = con.cursor()
-        _ = cur.execute("SELECT name,slug FROM games;")
-        lutris_data:list[tuple[*tuple[Any, ...], str]] = cur.fetchall()
+        con: sqlite3.Connection = sqlite3.connect(
+            configparser.get_config("DB", "lutris")
+        )
+        cur: sqlite3.Cursor = con.cursor()
+        _ = cur.execute(DB_LUTRIS_SELECT_ALL_GAMES)
+        lutris_data: list[tuple[*tuple[Any, ...], str]] = cur.fetchall()
         cur.close()
         con.close()
 
-        new_data: list[tuple[*tuple[Any, ...], str]] = [game + ("lutris",) for game in lutris_data]
+        new_data: list[tuple[*tuple[Any, ...], str]] = [
+            game + ("lutris",) for game in lutris_data
+        ]
 
         con = sqlite3.connect(Path(DB_LOCATION))
         cur = con.cursor()
         _ = cur.executemany(
-            """
-            INSERT INTO games (name,slug,launcher)
-            VALUES (?,?,?) ON CONFLICT(slug) DO NOTHING""",
+            DB_INSERT_GAMES,
             new_data,
         )
         con.commit()
@@ -33,6 +43,7 @@ def import_from_lutris() -> sqlite3.OperationalError | None:
         return e
 
 
+# Remove the database to create it from scratch
 def delete_database():
     if os.path.exists(configparser.get_path(DB_LOCATION)):
         try:
@@ -41,18 +52,12 @@ def delete_database():
             print(e)
 
 
+# Create default database
 def create_database():
-    con:sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
-    cur:sqlite3.Cursor = con.cursor()
+    con: sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
+    cur: sqlite3.Cursor = con.cursor()
 
-    _ = cur.execute("""
-            CREATE TABLE IF NOT EXISTS games(
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                slug TEXT NOT NULL UNIQUE,
-                launcher TEXT NOT NULL,
-                sgdb_id INTEGER
-            );""")
+    _ = cur.execute(DB_CREATE_QUERY)
     con.commit()
 
 
@@ -64,11 +69,11 @@ def check_db_exist():
 
 
 def get_games() -> list[dict[str, str]]:
-    con:sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
+    con: sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
     con.row_factory = sqlite3.Row
-    cur:sqlite3.Cursor = con.cursor()
+    cur: sqlite3.Cursor = con.cursor()
 
-    _ = cur.execute("SELECT id,name,slug,launcher FROM games;")
+    _ = cur.execute(DB_SELECT_ALL_GAMES)
     return cur.fetchall()
 
 
@@ -78,18 +83,18 @@ def update_game_database():
     return error
 
 
-def get_game(id: int) -> dict[str,str]:
-    con:sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
+def get_game(id: int) -> dict[str, str]:
+    con: sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
     con.row_factory = sqlite3.Row
-    cur:sqlite3.Cursor = con.cursor()
+    cur: sqlite3.Cursor = con.cursor()
 
-    _ = cur.execute("SELECT id,name,slug,launcher,sgdb_id FROM games WHERE id=?;", [id])
+    _ = cur.execute(DB_SELECT_GAME_FROM_ID, [id])
     return cur.fetchone()
 
 
 def set_game_data(id: int, key: str, value: str):
     con: sqlite3.Connection = sqlite3.connect(Path(DB_LOCATION))
     cur: sqlite3.Cursor = con.cursor()
-    _ = cur.execute(f"UPDATE games SET {key} = ? WHERE id = ?", (value, id))
+    _ = cur.execute(DB_UPDATE_GAME.format(key=key), (value, id))
     con.commit()
     con.close()

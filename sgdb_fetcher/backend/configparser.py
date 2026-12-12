@@ -5,7 +5,7 @@ from ..configuration.constants import CONFIG_DEFAULT_VALUE, CONFIG_LOCATION
 
 config: ConfigParser = ConfigParser()
 
-
+# Verify that the configuration file exists
 def check_config_file() -> None:
     config_path: Path = Path(CONFIG_LOCATION)
     if not config_path.is_file():
@@ -15,12 +15,12 @@ def check_config_file() -> None:
         with open(file=config_path.expanduser(), mode="w") as file:
             config.write(fp=file)
 
-
+# Get the configuration value
 def get_config(section: str, option: str) -> str:
     _ = config.read(Path(CONFIG_LOCATION).expanduser())
     return config[section][option]
 
-
+# Save the new configuration
 def save_config(new_config: dict[str,dict[str,str]]) -> None:
     config.read_dict(dictionary=new_config)
 

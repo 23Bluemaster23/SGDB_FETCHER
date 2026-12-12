@@ -1,13 +1,16 @@
 import io
 from pathlib import Path
+
 import requests
 from gi.repository import GdkPixbuf, Gtk
 from PIL import Image, ImageFile
+
 from ..backend import configparser
 from ..backend.utils import get_real_path
 from ..configuration.constants import IMAGE_LOCATION, IMAGE_TYPE
 
 
+# Download image from given url and according to its type
 def download_image(url: str, slug, type: int) -> None:
     try:
         # VARIABLES
@@ -44,7 +47,7 @@ def download_image(url: str, slug, type: int) -> None:
     except Exception as e:
         print(e)
 
-
+# create a placeholder image
 def create_placeholder_image(type: int) -> GdkPixbuf.Pixbuf | None:
     size: list[int] = [100, 100]
     if type == IMAGE_TYPE.COVERTART:
@@ -65,7 +68,7 @@ def create_placeholder_image(type: int) -> GdkPixbuf.Pixbuf | None:
     pixbuff.fill(pixel=0x2A2A2EFF)
     return pixbuff
 
-
+# Create a pixbuf using image from a url
 def get_image_from_url(url: str, type: int) -> GdkPixbuf.Pixbuf | None:
     try:
         size: list[int] = [100, 100]
@@ -97,7 +100,7 @@ def get_image_from_url(url: str, type: int) -> GdkPixbuf.Pixbuf | None:
     except Exception as e:
         return None
 
-
+# Create a pixbuf with the local game image
 def get_image(slug: str, type: int) -> GdkPixbuf.Pixbuf | None:
     file_name: str = ""
     pixbuff = ""
@@ -137,7 +140,7 @@ def get_image(slug: str, type: int) -> GdkPixbuf.Pixbuf | None:
 
     return pixbuff
 
-
+# Get the file path of a program resource
 def load_icon_from_resources(icon: str) -> Path | None:
     image_path: Path = get_real_path(IMAGE_LOCATION)
     return next((p for p in image_path.rglob(pattern=icon + ".*") if p.is_file()), None)

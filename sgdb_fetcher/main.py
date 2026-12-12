@@ -7,6 +7,7 @@ import sys
 from .backend.styles import load_css
 from .frontend.application import Application
 
+
 def run() -> None:
     load_css()
     app = Application()
@@ -14,4 +15,3 @@ def run() -> None:
 
 if __name__ == '__main__':
     run()
-    
