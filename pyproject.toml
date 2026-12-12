@@ -21,7 +21,7 @@ build_pylock = "pylock.build.toml"
 pylock = "pylock.toml"
 
 app = "sgdb-fetcher"
-icon = "assets/sgdb-fetcher.png"
+icon = "assets/sgdb_logo.svg"
 entry_point = "sgdb-fetcher"
 python = "3.14"
 python_date = "20261201"
